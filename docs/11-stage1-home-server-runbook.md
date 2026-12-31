@@ -4,11 +4,21 @@
 
 Общая схема и обоснование: [03-server-setup.md](03-server-setup.md). Выбор обёртки служб: [ADR 0007](history/decisions/0007-winsw-service-wrapper.md).
 
+## Две отдельные машины
+
+| Машина | Роль |
+|--------|------|
+| **SashaDesktopPC** — ПК разработки | Здесь находится репозиторий: `F:\SSD PROJECT\RemoteAppGO`. Здесь же позже собирается клиент. Для проверки на этом ПК нужен Tailscale в той же частной сети (tailnet), что и сервер. |
+| **Домашний ноутбук** — отдельный сервер | Здесь выполняются скрипты из `scripts/server/` и работают службы hbbs и hbbr. |
+
+Все команды этой инструкции выполняются **на ноутбуке**, если явно не указано другое. Папка `scripts/server/` самодостаточна: ей нужны только встроенные возможности Windows и интернет для загрузки файлов при установке. Git, Rust, Flutter, Visual Studio, PowerShell 7 и включённый ПК разработки для работы сервера не требуются. После установки службы запускаются из `C:\RemoteAppGO\server` и не зависят от папки со скриптами.
+
 ## Кто что делает
 
 | Действие | Вручную (владелец) | Скрипты |
 |----------|--------------------|---------|
 | Установка Tailscale, вход в аккаунт, отключение истечения ключа, MagicDNS | да | — |
+| Перенос скриптов с SashaDesktopPC на ноутбук, установка Tailscale на SashaDesktopPC | да | — |
 | Запись имени сервера в локальный `.env` | да | читают имя |
 | Питание ноутбука | запуск скрипта | меняют настройки текущей схемы питания |
 | Загрузка и проверка hbbs, hbbr и WinSW, службы, файрвол | запуск скриптов | скачивают, проверяют SHA256, устанавливают |
@@ -34,13 +44,13 @@ C:\RemoteAppGO\server\
 
 1. Нужны Windows 11 x64 и учётная запись с правами администратора. Скрипты написаны для встроенного Windows PowerShell 5.1 и работают также в PowerShell 7.
 2. Подключите ноутбук к питанию. По возможности используйте кабель Ethernet к Keenetic.
-3. Убедитесь, что проект находится в `F:\SSD PROJECT\RemoteAppGO`. Сервер устанавливается в другой каталог, не в репозиторий.
+3. Ноутбуку нужен доступ в интернет, чтобы при установке скачать RustDesk Server и WinSW с GitHub.
 4. Не добавляйте на Keenetic переадресацию портов 21114–21119.
 
 ## 2. Tailscale (вручную)
 
-1. Скачайте Tailscale для Windows с [официальной страницы](https://tailscale.com/download/windows) и установите его на домашний ноутбук и на остальные свои устройства.
-2. Войдите под одним личным аккаунтом. Включите дополнительную защиту входа в этот аккаунт.
+1. Скачайте Tailscale для Windows с [официальной страницы](https://tailscale.com/download/windows) и установите его на домашний ноутбук, на **SashaDesktopPC** и на остальные свои устройства.
+2. На обоих компьютерах войдите под одним личным аккаунтом, чтобы они оказались в **одной сети Tailscale (tailnet)**. Проверьте в консоли Tailscale, что оба устройства видны в списке Machines. На SashaDesktopPC достаточно обычного клиента Tailscale; серверные службы туда устанавливать не нужно. Включите дополнительную защиту входа в этот аккаунт.
 3. Откройте **Windows PowerShell от имени администратора** на домашнем ноутбуке и выполните:
 
 ```powershell
@@ -55,15 +65,74 @@ Start-Service -Name Tailscale
 5. В [консоли Tailscale → DNS](https://console.tailscale.com/admin/dns) проверьте, что **MagicDNS** включён.
 6. Скопируйте полное имя из `DNSName`, без завершающей точки, например `remoteappgo-srv.example-tailnet.ts.net`. Больше не переименовывайте этот ноутбук и tailnet.
 
-## 3. Локальная конфигурация (вручную)
+## 2а. Перенос скриптов на ноутбук (вручную)
 
-В окне PowerShell от имени администратора, в каталоге проекта:
+Выберите один из способов. Не кладите скрипты в `C:\RemoteAppGO\server`: этот каталог предназначен для установленного сервера.
+
+### Вариант А: git clone (после публикации репозитория на GitHub)
+
+Репозиторий пока не опубликован, поэтому этот способ доступен только после того, как владелец сам загрузит его на GitHub. Установите [Git for Windows](https://git-scm.com/download/win) на ноутбук и выполните, подставив адрес своего репозитория:
 
 ```powershell
-cd 'F:\SSD PROJECT\RemoteAppGO'
-if (-not (Test-Path .\.env)) { Copy-Item .\.env.example .\.env }
-notepad .\.env
+git clone https://github.com/<владелец>/<репозиторий>.git C:\RemoteAppGO\repo
 ```
+
+Если репозиторий закрытый, Git попросит войти в GitHub. Для обновления: `git -C C:\RemoteAppGO\repo pull`.
+
+### Вариант Б: копирование через USB
+
+На **SashaDesktopPC** скопируйте весь репозиторий на флешку. Если нужна только минимальная копия, скопируйте всю папку `scripts\server` (все файлы `.ps1`, `.psm1` и `.psd1`), например:
+
+```powershell
+New-Item -ItemType Directory -Force 'E:\RemoteAppGO' | Out-Null
+Copy-Item -LiteralPath 'F:\SSD PROJECT\RemoteAppGO\scripts\server' -Destination 'E:\RemoteAppGO' -Recurse
+```
+
+Замените `E:` на букву флешки. При копировании всего репозитория не переносите `.env` разработчика, приватные ключи и `upstream`: конфигурацию ноутбука создайте отдельно. На ноутбуке скопируйте папку `server` с флешки в `C:\RemoteAppGO\server-scripts`:
+
+```powershell
+New-Item -ItemType Directory -Force 'C:\RemoteAppGO\server-scripts' | Out-Null
+Get-ChildItem -LiteralPath 'E:\RemoteAppGO\server' -Force | Copy-Item -Destination 'C:\RemoteAppGO\server-scripts' -Recurse -Force
+```
+
+При повторном копировании команда перезапишет файлы с теми же именами, включая `.env`, если он есть на флешке. Не храните `.env` на флешке, чтобы сохранить локальную конфигурацию ноутбука.
+
+### Вариант В: копирование через сетевую папку
+
+На SashaDesktopPC создайте отдельную папку с копией `scripts\server`, откройте к ней доступ только для своей учётной записи и только на чтение. Сетевая папка работает через домашнюю сеть или через Tailscale. На ноутбуке скопируйте файлы локально:
+
+```powershell
+New-Item -ItemType Directory -Force 'C:\RemoteAppGO\server-scripts' | Out-Null
+Get-ChildItem -LiteralPath '\\SashaDesktopPC\RemoteAppGO\server' -Force | Copy-Item -Destination 'C:\RemoteAppGO\server-scripts' -Recurse -Force
+```
+
+Подставьте имя своей сетевой папки вместо `RemoteAppGO`. После копирования доступ можно закрыть.
+
+Если Windows пометила скопированные или скачанные скрипты как полученные из другого компьютера, снимите блокировку только с проверенной копии:
+
+```powershell
+Get-ChildItem 'C:\RemoteAppGO\server-scripts' -File | Where-Object { $_.Extension -in '.ps1', '.psm1', '.psd1' } | Unblock-File
+```
+
+Установите переменную с путём к скриптам и используйте её в следующих шагах. Повторите это в каждом новом окне PowerShell:
+
+```powershell
+# Если скопирована только папка scripts\server:
+$S = 'C:\RemoteAppGO\server-scripts'
+# Если склонирован или скопирован весь репозиторий:
+# $S = 'C:\RemoteAppGO\repo\scripts\server'
+```
+
+## 3. Локальная конфигурация (вручную)
+
+На ноутбуке откройте PowerShell от имени администратора и задайте `$S`, как описано выше. Создайте локальный `.env`:
+
+```powershell
+if (-not (Test-Path (Join-Path $S '.env'))) { New-Item -ItemType File (Join-Path $S '.env') | Out-Null }
+notepad (Join-Path $S '.env')
+```
+
+Этот способ работает и для полного репозитория, и для скопированной папки скриптов. Скрипты используют первый найденный файл: указанный параметром `-EnvFile`, затем `.env` рядом со скриптами, затем `.env` в корне репозитория.
 
 Заполните, подставив своё полное имя:
 
@@ -73,7 +142,7 @@ RENDEZVOUS_SERVER=remoteappgo-srv.example-tailnet.ts.net
 RELAY_SERVER=remoteappgo-srv.example-tailnet.ts.net:21117
 ```
 
-`.env` не попадает в git. Публичный ключ `RS_PUB_KEY` можно заполнить после установки, но для работы сервера это не требуется. Остальные параметры закреплены в `scripts/server/server.config.psd1`.
+`.env` не попадает в git. Публичный ключ `RS_PUB_KEY` можно заполнить после установки, но для работы сервера это не требуется. Вместо создания `.env` можно передавать установщику и проверке параметр `-RelayHost` с полным именем сервера. Остальные параметры закреплены в `scripts/server/server.config.psd1`.
 
 Если запуск локальных скриптов запрещён политикой, для текущего окна можно выполнить `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`. Постоянную политику системы менять не нужно.
 
@@ -82,14 +151,14 @@ RELAY_SERVER=remoteappgo-srv.example-tailnet.ts.net:21117
 Параметр `-WhatIf` показывает, что сделает скрипт, и ничего не меняет:
 
 ```powershell
-.\scripts\server\Set-RemoteAppGOPower.ps1 -DisableLidSleep -WhatIf
-.\scripts\server\Install-RemoteAppGOServer.ps1 -WhatIf
+& (Join-Path $S 'Set-RemoteAppGOPower.ps1') -DisableLidSleep -WhatIf
+& (Join-Path $S 'Install-RemoteAppGOServer.ps1') -WhatIf
 ```
 
 ## 5. Настройка питания
 
 ```powershell
-.\scripts\server\Set-RemoteAppGOPower.ps1 -DisableLidSleep
+& (Join-Path $S 'Set-RemoteAppGOPower.ps1') -DisableLidSleep
 ```
 
 Скрипт отключает сон и гибернацию при питании от сети и сохраняет прежние значения. `-DisableLidSleep` дополнительно делает так, чтобы при закрытии крышки и питании от сети ноутбук продолжал работать. Закрытый ноутбук должен стоять так, чтобы не перегреваться. Экран может выключаться как раньше; настройки от батареи не меняются.
@@ -97,7 +166,7 @@ RELAY_SERVER=remoteappgo-srv.example-tailnet.ts.net:21117
 ## 6. Установка сервера
 
 ```powershell
-.\scripts\server\Install-RemoteAppGOServer.ps1
+& (Join-Path $S 'Install-RemoteAppGOServer.ps1')
 ```
 
 Установщик:
@@ -113,10 +182,10 @@ RELAY_SERVER=remoteappgo-srv.example-tailnet.ts.net:21117
 Отдельная настройка файрвола:
 
 ```powershell
-.\scripts\server\Set-RemoteAppGOFirewall.ps1
+& (Join-Path $S 'Set-RemoteAppGOFirewall.ps1')
 # Веб-клиент сейчас не нужен. Только по необходимости:
-.\scripts\server\Set-RemoteAppGOFirewall.ps1 -IncludeWebClient
-.\scripts\server\Set-RemoteAppGOFirewall.ps1 -Remove
+& (Join-Path $S 'Set-RemoteAppGOFirewall.ps1') -IncludeWebClient
+& (Join-Path $S 'Set-RemoteAppGOFirewall.ps1') -Remove
 ```
 
 Правила разрешают входящие соединения только через адаптер Tailscale и только с адресов `100.64.0.0/10`. Правила привязаны к `hbbs.exe` и `hbbr.exe`. Доступ по IPv6 Tailscale этими правилами не открывается.
@@ -126,17 +195,30 @@ RELAY_SERVER=remoteappgo-srv.example-tailnet.ts.net:21117
 ## 7. Проверка
 
 ```powershell
-.\scripts\server\Test-RemoteAppGOServer.ps1
+& (Join-Path $S 'Test-RemoteAppGOServer.ps1')
 $LASTEXITCODE   # 0 — ошибок нет
 ```
 
 Проверка ничего не меняет. Она печатает только **публичный** ключ из `id_ed25519.pub`.
 
-Затем вручную:
-1. с другого своего устройства в Tailscale убедитесь, что имя сервера разрешается: `tailscale ping remoteappgo-srv`;
-2. при желании проверьте оригинальным клиентом RustDesk на своём устройстве: в сетевых настройках укажите полное MagicDNS-имя как ID-сервер и публичный ключ;
-3. с устройства в домашней сети **без** Tailscale проверьте, что порт 21116 закрыт;
-4. перезагрузите ноутбук и, не входя в Windows, проверьте доступность сервера с другого устройства.
+Затем вручную проверьте соединение с **SashaDesktopPC**. Этот ПК должен быть подключён к тому же tailnet:
+
+```powershell
+& "$env:ProgramFiles\Tailscale\tailscale.exe" status
+& "$env:ProgramFiles\Tailscale\tailscale.exe" ping remoteappgo-srv
+$server = 'remoteappgo-srv.<tailnet>.ts.net'   # подставьте полное имя
+Resolve-DnsName $server
+foreach ($port in 21115, 21116, 21117) {
+    Test-NetConnection -ComputerName $server -Port $port | Select-Object ComputerName, RemotePort, TcpTestSucceeded
+}
+```
+
+Проверьте, что для каждого порта `TcpTestSucceeded` равно `True`.
+
+Далее:
+1. проверьте оригинальным клиентом RustDesk на SashaDesktopPC: в сетевых настройках укажите полное MagicDNS-имя как ID-сервер и публичный ключ сервера;
+2. с устройства в домашней сети **без** Tailscale проверьте, что порт 21116 закрыт;
+3. перезагрузите ноутбук и, не входя в Windows на нём, повторите проверку портов с SashaDesktopPC.
 
 Полный список: [09-testing-and-release-checklist.md](09-testing-and-release-checklist.md).
 
@@ -145,9 +227,9 @@ $LASTEXITCODE   # 0 — ошибок нет
 Сделайте копию сразу после первой установки, затем перед каждым обновлением сервера и периодически.
 
 ```powershell
-.\scripts\server\Backup-RemoteAppGOKeys.ps1 -Destination 'D:\RemoteAppGO-Backup'
+& (Join-Path $S 'Backup-RemoteAppGOKeys.ps1') -Destination 'D:\RemoteAppGO-Backup'
 # или на флешку, подставив её букву
-.\scripts\server\Backup-RemoteAppGOKeys.ps1 -Destination 'E:\RemoteAppGO-Backup'
+& (Join-Path $S 'Backup-RemoteAppGOKeys.ps1') -Destination 'E:\RemoteAppGO-Backup'
 ```
 
 Скрипт на короткое время останавливает службы, чтобы база скопировалась согласованно, копирует `id_ed25519`, `id_ed25519.pub` и базу `db_v2.sqlite3` (вместе с её вспомогательными файлами, если они есть) в подпапку `RemoteAppGO-backup-<дата-время>`, проверяет копии и снова запускает службы. Существующие резервные копии не перезаписываются.
@@ -167,7 +249,7 @@ $LASTEXITCODE   # 0 — ошибок нет
 
 ## 9. Обновление и повторная установка
 
-Измените в `server.config.psd1` версию, URL и SHA256 после проверки нового официального релиза, обновите документацию, сделайте резервную копию и запустите установщик снова. Скрипты сами не переходят на новые версии.
+Измените в `server.config.psd1` на SashaDesktopPC версию, URL и SHA256 после проверки нового официального релиза и обновите документацию. Перенесите новые скрипты на ноутбук способом из раздела 2а, сохранив локальный `.env` ноутбука. Затем на ноутбуке сделайте резервную копию и запустите установщик снова. Скрипты сами не переходят на новые версии.
 
 Для отката версии верните прежние значения конфигурации и запустите установщик. Данные при этом сохраняются. Если новая версия изменила базу, восстановите базу из резервной копии.
 
@@ -175,14 +257,14 @@ $LASTEXITCODE   # 0 — ошибок нет
 
 ```powershell
 # Удалить службы, правила файрвола и программы, сохранить ключи, базу и логи
-.\scripts\server\Uninstall-RemoteAppGOServer.ps1 -WhatIf
-.\scripts\server\Uninstall-RemoteAppGOServer.ps1
+& (Join-Path $S 'Uninstall-RemoteAppGOServer.ps1') -WhatIf
+& (Join-Path $S 'Uninstall-RemoteAppGOServer.ps1')
 
 # Дополнительно восстановить настройки питания
-.\scripts\server\Set-RemoteAppGOPower.ps1 -Restore
+& (Join-Path $S 'Set-RemoteAppGOPower.ps1') -Restore
 
 # Удалить всё, включая ключи и базу: сначала сделайте резервную копию
-.\scripts\server\Uninstall-RemoteAppGOServer.ps1 -RemoveData
+& (Join-Path $S 'Uninstall-RemoteAppGOServer.ps1') -RemoveData
 ```
 
 `-RemoveData` запрашивает подтверждение. После удаления ключей восстановить прежний сервер без резервной копии нельзя. Tailscale скрипты не удаляют; при необходимости удалите его вручную.

@@ -11,7 +11,7 @@ Current phase (2026-12-31): **stage 1, home server**. Follow the roadmap sequent
 ## Project facts (owner decisions, 2026-12-31)
 
 - Brand: **RemoteAppGO**.
-- Hosting: hbbs + hbbr run on the owner's **home Windows 11 laptop**, which is also the dev machine, behind a Keenetic router. ISP: Tenet (Ukraine), with a grey IP (CGNAT/private). No VPS and no public IP for now.
+- Hosting: hbbs + hbbr run on the owner's **home Windows 11 laptop**, behind a Keenetic router. The repository and client builds live on a separate PC, **SashaDesktopPC** (`F:\SSD PROJECT\RemoteAppGO`). SashaDesktopPC runs a Tailscale client in the same tailnet for testing. Keep `scripts/server/` self-contained: the laptop gets a copy by git clone, USB or network share and has no build tooling. ISP: Tenet (Ukraine), with a grey IP (CGNAT/private). No VPS and no public IP for now.
 - Network: mesh VPN. Recommended default: **Tailscale** (pending owner confirmation); alternative: **ZeroTier**. See ADR 0005 and ADR 0006.
 - Clients are installed **only on the owner's own devices**. If builds are ever given to third parties, apply the AGPL distribution requirements first.
 - KeenDNS cannot carry RustDesk ports; it may later expose an optional HTTPS web panel only. Do not add router port forwarding.
