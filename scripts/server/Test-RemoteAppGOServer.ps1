@@ -75,18 +75,18 @@ try {
 
     $map = [ordered]@{ hbbs = $config.HbbsService; hbbr = $config.HbbrService }
     foreach ($component in $map.Keys) {
-        $name = $map[$component]
-        Invoke-Check "Service $name" {
-            $service = Get-RAOwnedService -Config $config -Name $name
+        $serviceName = $map[$component]
+        Invoke-Check "Service $serviceName" {
+            $service = Get-RAOwnedService -Config $config -Name $serviceName
             if (-not $service) {
-                Write-Check FAIL "Service $name is not installed."
+                Write-Check FAIL "Service $serviceName is not installed."
             }
             else {
-                if ($service.State -eq 'Running') { Write-Check OK "Service $name is running." }
-                else { Write-Check FAIL "Service $name state: $($service.State)." }
-                if ($service.StartMode -ne 'Auto') { Write-Check FAIL "Service $name is not set to start automatically." }
+                if ($service.State -eq 'Running') { Write-Check OK "Service $serviceName is running." }
+                else { Write-Check FAIL "Service $serviceName state: $($service.State)." }
+                if ($service.StartMode -ne 'Auto') { Write-Check FAIL "Service $serviceName is not set to start automatically." }
 
-                $xmlPath = Join-RAPath $config.BinDir "$name.xml"
+                $xmlPath = Join-RAPath $config.BinDir "$serviceName.xml"
                 if (-not (Test-Path -LiteralPath $xmlPath -PathType Leaf)) {
                     Write-Check FAIL "Service configuration is missing: $xmlPath"
                 }
@@ -97,8 +97,8 @@ try {
                     foreach ($field in @('executable', 'arguments', 'workingdirectory', 'logpath')) {
                         if ([string]$actual.service.$field -ne [string]$expectedXml.service.$field) { $same = $false }
                     }
-                    if ($same) { Write-Check OK "Service $name configuration matches." }
-                    else { Write-Check FAIL "Service $name configuration differs from the desired configuration. Run the installer again." }
+                    if ($same) { Write-Check OK "Service $serviceName configuration matches." }
+                    else { Write-Check FAIL "Service $serviceName configuration differs from the desired configuration. Run the installer again." }
                 }
             }
         }
