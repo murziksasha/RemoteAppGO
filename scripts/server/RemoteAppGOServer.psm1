@@ -904,13 +904,13 @@ function Get-RAActivePowerScheme {
 function Get-RAPowerDefinitions {
     return @(
         [pscustomobject]@{ Name = 'Standby'; Subgroup = '238c9fa8-0aad-41ed-83f4-97be242c8f20'; Setting = '29f6c1db-86da-48c5-9fdb-f2b67b1f44da'; Lid = $false },
-        [pscustomobject]@{ Name = 'Hibernate'; Subgroup = '238c9fa8-0aad-41ed-83f4-97be242c8f20'; Setting = '9d7815a6-7ee3-497e-8888-515a05f02364'; Lid = $false },
+        [pscustomobject]@{ Name = 'Hibernate'; Subgroup = '238c9fa8-0aad-41ed-83f4-97be242c8f20'; Setting = '9d7815a6-7ee4-497e-8888-515a05f02364'; Lid = $false },
         [pscustomobject]@{ Name = 'LidClose'; Subgroup = '4f971e89-eebd-4455-a8de-9e59040e7347'; Setting = '5ca83367-6e45-459f-a27b-476b1d01c936'; Lid = $true }
     )
 }
 
 function ConvertFrom-RAPowerQuery {
-    param([Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]]$Lines)
+    param([Parameter(Mandatory = $true)][AllowEmptyCollection()][AllowEmptyString()][string[]]$Lines)
     $values = @()
     foreach ($line in $Lines) {
         $m = [regex]::Match($line, ':\s*0x([0-9a-fA-F]+)\s*$')
@@ -931,7 +931,7 @@ function Get-RAPowerValue {
         if ($item -and $null -ne $item.ACSettingIndex) { return [int]$item.ACSettingIndex }
     }
     $powercfg = Join-Path $env:SystemRoot 'System32\powercfg.exe'
-    $output = @(& $powercfg /query $Scheme $Definition.Subgroup $Definition.Setting)
+    $output = @(& $powercfg /qh $Scheme $Definition.Subgroup $Definition.Setting)
     if ($LASTEXITCODE -ne 0) { throw "Could not read power setting $($Definition.Name)." }
     return ConvertFrom-RAPowerQuery -Lines ([string[]]$output)
 }

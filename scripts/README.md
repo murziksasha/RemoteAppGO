@@ -4,6 +4,7 @@
 
 ## Готовые скрипты
 - [server/](server/README.md) — установка и обслуживание домашнего сервера на отдельном ноутбуке. Папка самодостаточна.
+- Команды npm для запуска, остановки, перезапуска, проверки состояния и настройки сервера (`npm run server:start`, `server:stop`, `server:restart`, `server:status` и другие) описаны в [server/README.md](server/README.md#команды-npm).
 
 ## Планируемые скрипты сборки клиента
 - `fetch-upstream` — получить чистый RustDesk закреплённого тега (и подмодуль `hbb_common`) в `upstream/`.
