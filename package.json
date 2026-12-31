@@ -1,0 +1,17 @@
+{
+  "name": "remoteappgo",
+  "private": true,
+  "scripts": {
+    "server:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Invoke-RemoteAppGOService.ps1 -Action Start",
+    "server:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Invoke-RemoteAppGOService.ps1 -Action Stop",
+    "server:restart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Invoke-RemoteAppGOService.ps1 -Action Restart",
+    "server:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Invoke-RemoteAppGOService.ps1 -Action Status",
+    "server:test": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Test-RemoteAppGOServer.ps1",
+    "server:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Install-RemoteAppGOServer.ps1",
+    "server:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Uninstall-RemoteAppGOServer.ps1",
+    "server:power": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Set-RemoteAppGOPower.ps1",
+    "server:power:restore": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Set-RemoteAppGOPower.ps1 -Restore",
+    "server:firewall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Set-RemoteAppGOFirewall.ps1",
+    "server:backup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/server/Backup-RemoteAppGOKeys.ps1"
+  }
+}
