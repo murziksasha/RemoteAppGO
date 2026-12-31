@@ -66,7 +66,7 @@ try {
         }
         foreach ($entry in $saved) {
             $definition = $definitions | Where-Object { $_.Name -eq $entry.Name } | Select-Object -First 1
-            Set-RAPowerValue -Scheme ([string]$entry.Scheme) -Definition $definition -Value ([int]$entry.Value)
+            Set-RAPowerValue -Scheme ([string]$entry.Scheme) -Definition $definition -Value ([int]$entry.Value) -WhatIf:$WhatIfPreference
             $changedSchemes += [string]$entry.Scheme
         }
         if ($PSCmdlet.ShouldProcess($active, 'Apply restored power settings')) {
@@ -104,7 +104,7 @@ try {
         Write-RATextFile -Path $stateFile -Content $json
     }
     foreach ($change in $changes) {
-        Set-RAPowerValue -Scheme $active -Definition $change.Definition -Value 0
+        Set-RAPowerValue -Scheme $active -Definition $change.Definition -Value 0 -WhatIf:$WhatIfPreference
     }
     if ($PSCmdlet.ShouldProcess($active, 'Apply power settings')) {
         Invoke-RANative -FilePath (Join-Path $env:SystemRoot 'System32\powercfg.exe') -Arguments @('/setactive', $active)
