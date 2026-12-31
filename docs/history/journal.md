@@ -2,6 +2,15 @@
 
 Новые записи сверху.
 
+## 2026-12-31 — Домашний сервер через mesh VPN
+
+- Что изменено: учтены ответы владельца: бренд RemoteAppGO; сервер на домашнем ноутбуке с Windows 11 за Keenetic; провайдер Tenet с серым IP; подключение через mesh VPN; клиенты только на собственных устройствах. Рекомендован Tailscale, ZeroTier оставлен альтернативой.
+- Затронутые файлы: `README.md`, `AGENTS.md`, `LICENSE-NOTICE.md`, `.env.example`, `docs/00`–`docs/05`, `docs/08`–`docs/10`, `docs/sources.md`, `server/README.md`, `branding/README.md`, решения и статус дорожной карты.
+- Зачем: KeenDNS не передаёт порты RustDesk, а белый IP и VPS владелец пока не планирует.
+- Решения: [ADR 0005](decisions/0005-home-laptop-server-mesh-vpn.md), [ADR 0006](decisions/0006-tailscale-default-mesh-vpn.md).
+- Проверки: тарифы и документация Tailscale, ZeroTier, RustDesk, Microsoft и Docker сверены 2026-12-31; см. [../sources.md](../sources.md). Практический запуск на ноутбуке ещё не выполнялся.
+- Код: ещё не писался.
+
 ## 2026-12-31 — Проект инициализирован
 
 - Что изменено: создан каркас репозитория RemoteAppGO (ветка `main`): `README.md`, `AGENTS.md`, `LICENSE` (текст AGPL-3.0), `LICENSE-NOTICE.md`, `.gitignore`, `.env.example`, документация `docs/00`–`docs/10`, `docs/sources.md`, папка истории `docs/history/`, папки-каркасы `patches/`, `branding/`, `scripts/`, `server/`, `tests/` с описаниями.

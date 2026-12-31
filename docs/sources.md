@@ -34,6 +34,41 @@
 | 26 | HopToDesk / Tenvo: цены, проблемы, issue #2778 | ❓ | — | Не проверялось; на решения не влияет |
 | 27 | Требование хранить ключи Code Signing на аппаратном носителе | ❓ | — | Не проверялось |
 
+## Домашний сервер и mesh VPN
+
+Дата проверки всех пунктов этого раздела: **2026-12-31**, если не указано иное.
+
+| # | Утверждение | Статус | Источник | Комментарий |
+|---|-------------|--------|----------|-------------|
+| 28 | KeenDNS Cloud — только HTTP/HTTPS на портах 80, 81, 280, 591, 777, 5080, 8080, 8090, 65080 / 443, 5083, 5443, 8083, 8443, 65083; прямой режим требует публичный IP | ✅ | https://help.keenetic.com/hc/ru/articles/360000400919 ; https://docs.keenetic.com/sprinter/kn-3710/en/15882-dns-service.html | Проверено на стороне владельца и передано в постановке задачи; в этом дополнении страницы повторно не загружались |
+| 29 | Tailscale Personal: бесплатно, неограниченные пользовательские устройства, до 6 пользователей, 3 ACL-группы, только некоммерческое использование | ✅ | https://tailscale.com/pricing | |
+| 30 | ZeroTier Personal: 10 пользователей, 10 устройств, 1 сеть, 1 администратор; local DNS не входит | ✅ | https://www.zerotier.com/pricing/ | Тарифы действуют с 2026-10-20 |
+| 31 | Tailscale на Windows по умолчанию отключается после выхода пользователя или перезагрузки; для работы без входа нужен Run unattended | ✅ | https://tailscale.com/docs/how-to/run-unattended | Служба Tailscale должна быть в автоматическом режиме |
+| 32 | Ключи устройств Tailscale по умолчанию истекают через 180 дней; истечение можно отключить | ✅ | https://tailscale.com/docs/how-to/run-unattended | Отключение снижает безопасность |
+| 33 | MagicDNS доступен на всех тарифах; полное имя зависит от имени устройства и имени tailnet | ✅ | https://tailscale.com/docs/features/magicdns ; https://tailscale.com/docs/concepts/tailnet-name | Переименование меняет имя |
+| 34 | Tailscale IP стабилен, пока устройство зарегистрировано; диапазоны 100.64.0.0/10 и fd7a:115c:a1e0::/48 | ✅ | https://tailscale.com/docs/concepts/ip-and-dns-addresses ; https://tailscale.com/docs/concepts/tailscale-ip-addresses | Администратор может изменить адрес |
+| 35 | Tailscale предпочитает прямое соединение, затем peer relay, затем DERP; DERP шифрует трафик, но даёт большую задержку | ✅ | https://tailscale.com/docs/reference/connection-types ; https://tailscale.com/docs/reference/derp-servers | Проверка: tailscale status, tailscale ping |
+| 36 | ZeroTier работает как системная служба Windows ZeroTierOneService | ✅ | https://docs.zerotier.com/config/ ; https://docs.zerotier.com/faq/noservice/ | Фактический запуск до входа пользователя на Windows владельца не проверялся |
+| 37 | ZeroTier: собственные DNS-имена через beta-сервис ZeroNSD; устройства нужно авторизовать | ✅ | https://docs.zerotier.com/dns/ ; https://docs.zerotier.com/networks/ | |
+| 38 | ZeroTier при отсутствии прямого пути передаёт трафик через корневые серверы | ✅ | https://docs.zerotier.com/faq/relaying/ | Проверка: zerotier-cli peers |
+| 39 | Процедура ручного назначения постоянного IP в ZeroTier; сроки действия ключей ZeroTier | ❓ | https://docs.zerotier.com/networks/ | Не сверялись |
+| 40 | Инцидент безопасности данных ZeroTier 2026-12-21; рекомендуется перенести устройства в сеть, созданную после 2026-12-24 | ✅ | https://docs.zerotier.com/incident-support-faq/ | FAQ опубликован ZeroTier 2026-12-29; перепроверить перед возможным переходом |
+| 41 | RustDesk может использовать MagicDNS-имя как ID-сервер | ✅ | https://github.com/tailscale-dev/ScaleTail/blob/main/services/rustdesk-server/README.md ; https://github.com/mattmesmer/rustdesk-tailscale-wsl2-guide | Примеры Tailscale и стороннего автора; с нашей сборкой ещё не проверено |
+| 42 | RustDesk работает с 100.x IP в роли ID-сервера | 🟡 | https://github.com/rustdesk/rustdesk-server/blob/master/docs/environment-variables.md | Документация допускает host или IP для адресов серверов; отдельного описания 100.x для hbbs не найдено |
+| 43 | hbbs -r принимает host или host:port; если пусто, relay определяется по адресу ID-сервера | ✅ | https://github.com/rustdesk/rustdesk-server/blob/master/docs/environment-variables.md ; https://github.com/rustdesk/rustdesk/blob/1.5.5/src/rendezvous_mediator.rs ; https://github.com/rustdesk/rustdesk-server/blob/1.1.16/src/rendezvous_server.rs | При заданной маске LAN сервер может подменить адрес relay своим локальным IP |
+| 44 | RustDesk Direct IP access работает через Tailscale; direct-server, порт по умолчанию 21118 | ✅ | https://tailscale.com/docs/solutions/access-remote-desktops-with-rustdesk ; https://github.com/rustdesk/rustdesk/blob/1.5.5/src/rendezvous_mediator.rs | Tailscale описывает подключение по 100.x IP |
+| 45 | Прямое подключение RustDesk по MagicDNS-имени | ❓ | — | Проверить при тестировании |
+| 46 | Конфликт порта 21118 между hbbs и клиентом с прямым доступом на одном ноутбуке | 🟡 | https://rustdesk.com/docs/en/self-host/rustdesk-server-oss/docker/ ; исходный код клиента 1.5.5 | Оба по умолчанию используют один номер порта; фактическое поведение на Windows не проверено |
+| 47 | rustdesk-server 1.1.16 содержит Windows-архив rustdesk-server-windows-x86_64-unsigned.zip | ✅ | https://github.com/rustdesk/rustdesk-server/releases/tag/1.1.16 | Опубликован 2026-07-20 |
+| 48 | RustDesk Server на Windows: NSSM запускает службы без входа пользователя; PM2 проще для рабочего ПК | ✅ | https://rustdesk.com/docs/en/self-host/rustdesk-server-oss/windows/ | Официальная документация считает Linux более надёжным |
+| 49 | Параметр NSSM AppDirectory и точные команды для двух служб | ❓ | — | Сверить при установке |
+| 50 | New-NetFirewallRule ограничивает правило по InterfaceAlias, Program, LocalAddress и RemoteAddress | ✅ | https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule | Сами правила не выполнялись |
+| 51 | powercfg /change задаёт тайм-ауты сна и гибернации | ✅ | https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options | |
+| 52 | Автозапуск Docker Desktop привязан ко входу пользователя и по умолчанию выключен; Docker Desktop бесплатен для личного использования | ✅ | https://docs.docker.com/desktop/settings-and-maintenance/settings/ ; https://docs.docker.com/desktop/setup/install/windows-install/ | |
+| 53 | Windows Firewall надёжно ограничивает опубликованные порты Docker Desktop VPN-интерфейсом | ❓ | — | Не проверялось |
+| 54 | Параметр -b (bind) доступен начиная с rustdesk-server 1.1.17 | ✅ | https://github.com/rustdesk/rustdesk-server/blob/master/docs/environment-variables.md | По документации master; последний релиз — 1.1.16 |
+| 55 | Качество прямого соединения Tailscale в сети Tenet | ❓ | — | Измерить на реальных устройствах |
+
 ## Список ссылок
 
 - RustDesk: https://github.com/rustdesk/rustdesk

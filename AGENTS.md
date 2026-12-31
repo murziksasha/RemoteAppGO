@@ -8,6 +8,17 @@ RemoteAppGO is a personal-use, fully rebranded remote-desktop solution built on 
 
 Current phase (2026-12-31): **documentation only**. No build code exists yet.
 
+## Project facts (owner decisions, 2026-12-31)
+
+- Brand: **RemoteAppGO**.
+- Hosting: hbbs + hbbr run on the owner's **home Windows 11 laptop**, which is also the dev machine, behind a Keenetic router. ISP: Tenet (Ukraine), with a grey IP (CGNAT/private). No VPS and no public IP for now.
+- Network: mesh VPN. Recommended default: **Tailscale** (pending owner confirmation); alternative: **ZeroTier**. See ADR 0005 and ADR 0006.
+- Clients are installed **only on the owner's own devices**. If builds are ever given to third parties, apply the AGPL distribution requirements first.
+- KeenDNS cannot carry RustDesk ports; it may later expose an optional HTTPS web panel only. Do not add router port forwarding.
+- The embedded server address must be a **stable DNS name**, never a hardcoded IP address. Use the full MagicDNS name, e.g. `remoteappgo-srv.<tailnet>.ts.net`.
+- Stability: Tailscale IP addresses (100.x) stay the same while the node remains registered, unless an admin changes them; do not assume the same address is kept when a device is removed and added again. MagicDNS names change if the machine or tailnet is renamed. Fix the name before the first build, never change it afterwards without rebuilding and reinstalling clients, and keep the real tailnet name in local `.env`, out of public commits.
+- Tailscale on Windows needs unattended mode to work before user sign-in. Expose server ports only on the VPN interface.
+
 ## Golden rule: documentation first, then code, then testing
 
 1. Before writing or changing code, update or create the relevant document in `docs/` and get the approach agreed.
@@ -34,7 +45,7 @@ Docs and this file evolve together with the project. Outdated docs are a bug.
 - Keep changes as small `.patch` files in `patches/`, applied in a documented order by `scripts/`. Prefer patches that fail loudly when upstream context changes.
 - Branding assets live in `branding/` and must be our own work. Never include RustDesk logos or icons.
 - Secrets (server key, API credentials, signing certificates, passwords) come from `.env` or a secure store at build time. Never hard-code them, never commit them, never print them in logs.
-- Never hard-code a bare server IP in the client; use the domain.
+- Never hard-code a bare server IP in the client; use a stable DNS name (currently the full Tailscale MagicDNS name).
 
 ## Copyright and licensing rules
 
