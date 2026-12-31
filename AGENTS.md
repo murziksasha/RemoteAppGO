@@ -6,7 +6,7 @@
 
 RemoteAppGO is a personal-use, fully rebranded remote-desktop solution built on RustDesk (AGPL-3.0): a self-hosted server plus a branded client. This repository is a **wrapper**: it holds documentation, small patches, own branding assets, build scripts and server configuration. It does **not** vendor RustDesk sources.
 
-Current phase (2026-12-31): **documentation only**. No build code exists yet.
+Current phase (2026-12-31): **stage 1, home server**. Follow the roadmap sequentially; do not start client prototyping or client build scripts until the home server stage is done.
 
 ## Project facts (owner decisions, 2026-12-31)
 
@@ -18,6 +18,13 @@ Current phase (2026-12-31): **documentation only**. No build code exists yet.
 - The embedded server address must be a **stable DNS name**, never a hardcoded IP address. Use the full MagicDNS name, e.g. `remoteappgo-srv.<tailnet>.ts.net`.
 - Stability: Tailscale IP addresses (100.x) stay the same while the node remains registered, unless an admin changes them; do not assume the same address is kept when a device is removed and added again. MagicDNS names change if the machine or tailnet is renamed. Fix the name before the first build, never change it afterwards without rebuilding and reinstalling clients, and keep the real tailnet name in local `.env`, out of public commits.
 - Tailscale on Windows needs unattended mode to work before user sign-in. Expose server ports only on the VPN interface.
+
+## Home server scripts
+
+- Operating instructions: `docs/11-stage1-home-server-runbook.md`.
+- Scripts live in `scripts/server/`; pinned versions, URLs and SHA256 hashes live in `scripts/server/server.config.psd1`.
+- Download server binaries and the WinSW service wrapper only from official GitHub releases and verify SHA256. Never commit downloaded binaries.
+- PowerShell scripts must remain compatible with Windows PowerShell 5.1 and PowerShell 7. Keep script text ASCII so Windows PowerShell 5.1 reads it correctly.
 
 ## Golden rule: documentation first, then code, then testing
 
