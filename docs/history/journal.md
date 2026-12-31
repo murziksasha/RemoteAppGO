@@ -9,3 +9,7 @@
 - Решения: [ADR 0001](decisions/0001-documentation-first.md), [ADR 0002](decisions/0002-wrapper-repo-upstream-pinned.md), [ADR 0003](decisions/0003-project-history-folder.md), [ADR 0004](decisions/0004-base-upstream-tag-1.5.5.md).
 - Проверки: ключевые утверждения исходного плана сверены с GitHub и официальными источниками, результат в [../sources.md](../sources.md). Уточнение: `-k _` важен прежде всего для hbbr. Исходники RustDesk в репозиторий не добавлялись.
 - Код: ещё не писался.
+
+## 2026-12-31 — Добавлен .gitattributes
+- Нормализация переводов строк: LF для всех текстовых файлов, CRLF для `.ps1`, `.bat`, `.cmd`; бинарные ассеты помечены как binary.
+- Причина: разработка на Windows, чтобы `core.autocrlf` не показывал файлы изменёнными.
