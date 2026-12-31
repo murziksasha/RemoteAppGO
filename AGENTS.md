@@ -22,6 +22,7 @@ Current phase (2026-12-31): **stage 1, home server**. Follow the roadmap sequent
 ## Home server scripts
 
 - Operating instructions: `docs/11-stage1-home-server-runbook.md`.
+- Server script tests and static analysis: see `tests/README.md`.
 - Scripts live in `scripts/server/`; pinned versions, URLs and SHA256 hashes live in `scripts/server/server.config.psd1`.
 - Download server binaries and the WinSW service wrapper only from official GitHub releases and verify SHA256. Never commit downloaded binaries.
 - PowerShell scripts must remain compatible with Windows PowerShell 5.1 and PowerShell 7. Keep script text ASCII so Windows PowerShell 5.1 reads it correctly.

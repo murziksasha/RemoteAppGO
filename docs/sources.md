@@ -69,6 +69,18 @@
 | 54 | Параметр -b (bind) доступен начиная с rustdesk-server 1.1.17 | ✅ | https://github.com/rustdesk/rustdesk-server/blob/master/docs/environment-variables.md | По документации master; последний релиз — 1.1.16 |
 | 55 | Качество прямого соединения Tailscale в сети Tenet | ❓ | — | Измерить на реальных устройствах |
 
+## Этап 1: загрузки сервера
+
+Проверено 2026-12-31.
+
+| Что | Источник |
+|-----|----------|
+| rustdesk-server 1.1.16, Windows x64; SHA256 из поля `digest` | https://api.github.com/repos/rustdesk/rustdesk-server/releases/tags/1.1.16 |
+| WinSW v2.15.0; SHA256 из поля `digest` | https://api.github.com/repos/winsw/winsw/releases/tags/v2.15.0 |
+| Конфигурация служб WinSW | https://github.com/winsw/winsw/blob/master/doc/xmlConfigFile.md |
+| Журналы WinSW | https://github.com/winsw/winsw/blob/master/doc/loggingAndErrorReporting.md |
+| Настройка Tailscale `ForceDaemon` для автономного режима | https://github.com/tailscale/tailscale/blob/main/ipn/prefs.go |
+
 ## Список ссылок
 
 - RustDesk: https://github.com/rustdesk/rustdesk
